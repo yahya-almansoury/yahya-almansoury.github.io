@@ -54,18 +54,25 @@
       if (field && !field.querySelector('.demo-note-upload')) {
         field.insertBefore(el('demo-note demo-note-upload', UPLOAD), label);
       }
+      if (field) {
+        var cap = field.querySelector('.file-caption');
+        if (cap && !cap.getAttribute('data-demo-off')) {
+          cap.setAttribute('data-demo-off', '1');
+          cap.textContent = 'الرفع مقفول في النسخة التجريبية، فمفيش أي ملف بيطلع من جهازك.';
+        }
+      }
     }
 
     // وسم الطلبات التجريبية في قوائم الطلبات ولوحة المالك
-    var dts = document.querySelectorAll('dt');
-    for (var j = 0; j < dts.length; j++) {
-      var dt = dts[j];
-      if (/^BC-[A-Z0-9]+/.test(dt.textContent.trim()) && !dt.querySelector('.demo-chip')) {
-        var chip = document.createElement('span');
-        chip.className = 'demo-chip';
-        chip.textContent = 'تجريبي';
-        dt.appendChild(chip);
-      }
+    var ids = document.querySelectorAll('.rtb-case-id, dt');
+    for (var j = 0; j < ids.length; j++) {
+      var node = ids[j];
+      if (!/^BC-[A-Z0-9]{6,}/.test(node.textContent.trim())) continue;
+      if (node.querySelector('.demo-chip')) continue;
+      var chip = document.createElement('span');
+      chip.className = 'demo-chip';
+      chip.textContent = 'تجريبي';
+      node.appendChild(chip);
     }
 
     // سطر توضيحي فوق قائمة الطلبات في لوحة المالك
