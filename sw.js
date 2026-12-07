@@ -1,4 +1,4 @@
-const CACHE = 'beacon-shell-v4';
+const CACHE = 'beacon-shell-v5';
 const SHELL = ['/', '/index.html', '/main.css', '/main.js', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/icons/apple-touch-icon.png'];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -29,9 +29,14 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
-  event.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-    const copy = res.clone();
-    caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-    return res;
-  })));
+  // الشبكة الأول لكل الملفات، والكاش بديل وقت انقطاع النت فقط.
+  event.respondWith(
+    fetch(req, { cache: 'no-store' })
+      .then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        return res;
+      })
+      .catch(() => caches.match(req))
+  );
 });
