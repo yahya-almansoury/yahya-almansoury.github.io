@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beacon · طبيبك أمانك</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0F5148">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Beacon">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="preload" as="style" href="/main.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="/main.css"></noscript>
+<style>
+  html,body{margin:0;padding:0;background:#F7F5F0}
+  #boot{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#F7F5F0;font-family:Tahoma,Arial,sans-serif;transition:opacity .25s ease}
+  #boot svg{width:56px;height:56px;animation:bob 1.6s ease-in-out infinite}
+  #boot .b-name{font-size:24px;font-weight:700;color:#0F5148;letter-spacing:.5px;line-height:1}
+  #boot .b-sub{font-size:13px;color:#7a7a72;line-height:1}
+  #boot .b-bar{width:96px;height:3px;border-radius:2px;background:#E4E1D8;overflow:hidden;margin-top:6px}
+  #boot .b-bar i{display:block;width:40%;height:100%;background:#0F5148;border-radius:2px;animation:slide 1.1s ease-in-out infinite}
+  #boot-msg{font-size:12px;color:#8a8a80;min-height:16px;text-align:center;max-width:260px;line-height:1.6}
+  #boot-retry{margin-top:4px;border:1px solid #0F5148;background:#0F5148;color:#F7F5F0;font-family:inherit;font-size:14px;padding:9px 22px;border-radius:999px;cursor:pointer}
+  #boot-retry[hidden]{display:none}
+  @keyframes slide{0%{transform:translateX(-120%)}100%{transform:translateX(260%)}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+</style>
+</head>
+<body>
+<div id="boot" role="status" aria-live="polite">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><circle cx="18.6" cy="32" r="10.4" fill="#0F5148"/><circle cx="43.6" cy="32" r="10.4" fill="none" stroke="#0F5148" stroke-width="6"/></svg>
+  <div class="b-name">Beacon</div>
+  <div class="b-sub">طبيبك أمانك</div>
+  <div class="b-bar"><i></i></div>
+  <div id="boot-msg"></div>
+  <button id="boot-retry" type="button" hidden>إعادة المحاولة</button>
+</div>
+<div id="root"></div>
+<script>
+  window.instinctFile = {
+    initialRoute: (window.location.pathname || '/') + (window.location.search || '') + (window.location.hash || ''),
+    route: function (path) { try { window.history.replaceState(null, '', path); } catch (e) {} },
+    files: [],
+    save: function () { return Promise.resolve(); },
+    download: function () {}
+  };
+</script>
+<script src="/main.js" defer onerror="window.__bootFail && window.__bootFail()"></script>
+<script>
+  (function () {
+    var boot = document.getElementById('boot');
+    var root = document.getElementById('root');
+    if (!boot || !root) return;
+    var msg = document.getElementById('boot-msg');
+    var retry = document.getElementById('boot-retry');
+    var bar = boot.querySelector('.b-bar');
+    var hidden = false;
+    function showRetry(text) {
+      if (hidden) return;
+      if (text) msg.textContent = text;
+      if (bar) bar.style.display = 'none';
+      if (retry) retry.hidden = false;
+    }
+    window.__bootFail = function () { showRetry('مش قادر أحمّل التطبيق. اتأكد من النت وجرب تاني.'); };
+    if (retry) retry.onclick = function () { window.location.reload(); };
+    function hide() {
+      if (hidden) return;
+      hidden = true;
+      boot.style.opacity = '0';
+      setTimeout(function () { if (boot.parentNode) boot.parentNode.removeChild(boot); }, 260);
+    }
+    var mo = new MutationObserver(function () {
+      if (root.children.length) { mo.disconnect(); hide(); }
+    });
+    mo.observe(root, { childList: true });
+    if (root.children.length) hide();
+    setTimeout(function () {
+      if (!root.children.length) showRetry('النت بطيء… جاري التحميل');
+    }, 15000);
+  })();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>
