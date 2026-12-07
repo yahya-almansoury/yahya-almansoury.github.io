@@ -27,6 +27,14 @@
   @keyframes slide{0%{transform:translateX(-120%)}100%{transform:translateX(260%)}}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 </style>
+<style>
+  #demo-bar{position:sticky;top:0;z-index:500;background:#B4441F;color:#FFF6F0;font-family:Tahoma,Arial,sans-serif;font-size:13px;line-height:1.55;padding:8px 12px;text-align:center;border-bottom:2px solid #8A2A12}
+  #demo-bar b{font-weight:700}
+  .demo-note{direction:rtl;font-family:Tahoma,Arial,sans-serif;font-size:12.5px;line-height:1.6;color:#7A2A12;background:#FDF1EC;border:1px solid #E8B4A2;border-radius:10px;padding:8px 10px;margin:10px 0}
+  .demo-note-upload{margin:6px 0}
+  .demo-chip{display:inline-block;margin-inline-start:6px;font-size:11px;font-weight:700;color:#8A2A12;background:#FBE3D9;border:1px solid #E8B4A2;border-radius:999px;padding:1px 7px;vertical-align:middle}
+  label.rtb-upload.is-demo-off{opacity:.55;cursor:not-allowed;pointer-events:none}
+</style>
 </head>
 <body>
 <div id="boot" role="status" aria-live="polite">
@@ -47,6 +55,7 @@
     download: function () {}
   };
 </script>
+<script src="/demo.js" defer></script>
 <script src="/main.js" defer onerror="window.__bootFail && window.__bootFail()"></script>
 <script>
   (function () {

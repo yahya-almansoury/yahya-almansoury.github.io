@@ -1,4 +1,4 @@
-const CACHE = 'beacon-shell-v3';
+const CACHE = 'beacon-shell-v4';
 const SHELL = ['/', '/index.html', '/main.css', '/main.js', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/icons/apple-touch-icon.png'];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
